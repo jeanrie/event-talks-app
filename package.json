@@ -1,0 +1,13 @@
+{
+  "name": "bigquery-release-notes-viewer",
+  "version": "1.0.0",
+  "description": "A web application to view BigQuery release notes and tweet updates.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BigQuery Release Notes & Share Hub</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="glass-header">
+      <div class="brand">
+        <div class="logo-icon">
+          <i class="fa-solid fa-database"></i>
+        </div>
+        <div class="brand-text">
+          <h1>BigQuery</h1>
+          <span>Release Notes Hub</span>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <span class="last-fetched" id="last-fetched-text">Not updated yet</span>
+        <button id="refresh-btn" class="btn btn-primary">
+          <i id="refresh-icon" class="fa-solid fa-arrows-rotate"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-layout">
+      <!-- Sidebar / Controls -->
+      <aside class="sidebar glass-panel">
+        <h2>Filters</h2>
+        <div class="filter-section">
+          <h3>Category</h3>
+          <div class="filter-options" id="category-filters">
+            <button class="filter-btn active" data-category="all">
+              <span class="dot"></span> All Updates
+              <span class="count-badge" id="count-all">0</span>
+            </button>
+            <button class="filter-btn" data-category="feature">
+              <span class="dot dot-feature"></span> Features
+              <span class="count-badge" id="count-feature">0</span>
+            </button>
+            <button class="filter-btn" data-category="announcement">
+              <span class="dot dot-announcement"></span> Announcements
+              <span class="count-badge" id="count-announcement">0</span>
+            </button>
+            <button class="filter-btn" data-category="issue">
+              <span class="dot dot-issue"></span> Issues/Fixes
+              <span class="count-badge" id="count-issue">0</span>
+            </button>
+            <button class="filter-btn" data-category="general">
+              <span class="dot dot-general"></span> General/Other
+              <span class="count-badge" id="count-general">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-section search-wrapper">
+          <h3>Search Notes</h3>
+          <div class="search-input-container">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Type to search...">
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <p>Created to simplify sharing product updates. Select any release card to draft a Tweet instantly.</p>
+        </div>
+      </aside>
+
+      <!-- Content Area -->
+      <section class="content-feed">
+        <!-- Loading State -->
+        <div class="loading-state" id="loading-state">
+          <div class="spinner"></div>
+          <p>Fetching BigQuery release notes...</p>
+        </div>
+
+        <!-- Error State -->
+        <div class="error-state hidden" id="error-state">
+          <div class="error-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+          <h3>Failed to load release notes</h3>
+          <p id="error-msg">Please verify connection or try again.</p>
+          <button id="retry-btn" class="btn btn-secondary">Retry Fetch</button>
+        </div>
+
+        <!-- Feed List -->
+        <div class="feed-list hidden" id="feed-list">
+          <!-- Dynamically inserted cards go here -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="empty-state">
+          <i class="fa-regular fa-folder-open"></i>
+          <h3>No matching updates found</h3>
+          <p>Try clearing filters or search query.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Tweet Draft Modal (Drawer style) -->
+  <div class="modal-overlay hidden" id="tweet-modal">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h2><i class="fa-brands fa-x-twitter"></i> Share Update</h2>
+        <button class="close-modal-btn" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="tweet-composer">
+          <div class="textarea-container">
+            <textarea id="tweet-textarea" placeholder="What's happening?" rows="6"></textarea>
+          </div>
+          
+          <div class="composer-controls">
+            <div class="char-counter">
+              <svg class="progress-ring" width="30" height="30">
+                <circle class="progress-ring__circle-bg" stroke="#38444d" stroke-width="3" fill="transparent" r="12" cx="15" cy="15"/>
+                <circle class="progress-ring__circle" id="char-progress" stroke="#1d9bf0" stroke-width="3" fill="transparent" r="12" cx="15" cy="15"/>
+              </svg>
+              <span id="char-count-text">280</span>
+            </div>
+            
+            <button id="send-tweet-btn" class="btn btn-twitter">
+              <i class="fa-brands fa-x-twitter"></i> Post to X
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulated Tweet Preview (High fidelity visual) -->
+        <div class="tweet-preview-section">
+          <h3>Live Preview</h3>
+          <div class="tweet-preview-card">
+            <div class="tweet-avatar">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="tweet-main">
+              <div class="tweet-user-info">
+                <span class="tweet-display-name">BigQuery Updates</span>
+                <span class="tweet-verified-badge"><i class="fa-solid fa-circle-check"></i></span>
+                <span class="tweet-handle">@BigQueryNotes</span>
+                <span class="tweet-bullet">·</span>
+                <span class="tweet-time">Just now</span>
+              </div>
+              <div class="tweet-content-preview" id="tweet-preview-text">
+                <!-- Dynamically updated -->
+              </div>
+              <div class="tweet-actions-row">
+                <span><i class="fa-regular fa-comment"></i> 0</span>
+                <span><i class="fa-regular fa-retweet"></i> 0</span>
+                <span><i class="fa-regular fa-heart"></i> 0</span>
+                <span><i class="fa-regular fa-chart-simple"></i> 0</span>
+                <span><i class="fa-regular fa-bookmark"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
